@@ -189,18 +189,9 @@ body {
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
 }
 
-.text-gradient {
-  background: linear-gradient(135deg, #0f172a 0%, #334155 40%, #065f46 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
 
-.bg-mesh {
-  background-image:
-    radial-gradient(ellipse at 20% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 80%, rgba(15, 32, 64, 0.04) 0%, transparent 50%);
-}
+
+
 
 
 

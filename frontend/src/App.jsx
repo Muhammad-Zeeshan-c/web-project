@@ -1,19 +1,95 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { LandingPage } from './pages/LandingPage';
-import { ATSAnalyzer } from './pages/ATSAnalyzer';
-import { InterviewPrep } from './pages/InterviewPrep';
-import { InterviewResults } from './pages/InterviewResults';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { Loader } from './components/Loader';
+import { Home } from './pages/Home';
+import { Login } from './pages/Login';
+
+// Lazy-load heavy pages (Recharts, jsPDF, etc.) so initial page load is minimal
+const Analyze = lazy(() => import('./pages/Analyze').then((m) => ({ default: m.Analyze })));
+const AnalyzeResult = lazy(() =>
+  import('./pages/AnalyzeResult').then((m) => ({ default: m.AnalyzeResult }))
+);
+const InterviewSetup = lazy(() =>
+  import('./pages/InterviewSetup').then((m) => ({ default: m.InterviewSetup }))
+);
+const InterviewQuestion = lazy(() =>
+  import('./pages/InterviewQuestion').then((m) => ({ default: m.InterviewQuestion }))
+);
+const InterviewReport = lazy(() =>
+  import('./pages/InterviewReport').then((m) => ({ default: m.InterviewReport }))
+);
+const History = lazy(() => import('./pages/History').then((m) => ({ default: m.History })));
+const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
+
+const PageFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <Loader message="Loading..." />
+  </div>
+);
 
 const App = () => {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/analyzer" element={<ATSAnalyzer />} />
-        <Route path="/interview" element={<InterviewPrep />} />
-        <Route path="/interview/results" element={<InterviewResults />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route
+              path="/analyze"
+              element={
+                <ProtectedRoute>
+                  <Analyze />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analyze/result/:analysisId"
+              element={
+                <ProtectedRoute>
+                  <AnalyzeResult />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interview"
+              element={
+                <ProtectedRoute>
+                  <InterviewSetup />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interview/:sessionId/q/:questionNo"
+              element={
+                <ProtectedRoute>
+                  <InterviewQuestion />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interview-report/:sessionId"
+              element={
+                <ProtectedRoute>
+                  <InterviewReport />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <ProtectedRoute>
+                  <History />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
   );
 };
 
