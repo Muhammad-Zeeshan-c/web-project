@@ -15,7 +15,6 @@ import {
   CartesianGrid,
 } from 'recharts';
 import {
-  CheckCircle2,
   AlertCircle,
   Lightbulb,
   ChevronDown,
@@ -124,18 +123,18 @@ export const InterviewReport = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">
               {session.mode} Interview • {new Date(session.completedAt || session.createdAt).toLocaleDateString()}
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 break-words">
               {session.position} — Report
             </h1>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button type="button" onClick={() => navigate('/history')} className="btn-outline text-xs px-4 py-2.5">
               History
             </button>
@@ -178,13 +177,13 @@ export const InterviewReport = () => {
 
         {/* Analytics Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="card p-6">
-            <h2 className="font-semibold text-slate-900 mb-4">Dimension Breakdown (0–10)</h2>
-            <div className="h-64">
+          <div className="card p-4 sm:p-6 min-w-0">
+            <h2 className="font-semibold text-slate-900 text-sm sm:text-base mb-4">Dimension Breakdown (0–10)</h2>
+            <div className="h-60 sm:h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart data={radarData}>
                   <PolarGrid />
-                  <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 12 }} />
+                  <PolarAngleAxis dataKey="dimension" tick={{ fontSize: 10 }} />
                   <PolarRadiusAxis domain={[0, 10]} tick={{ fontSize: 10 }} />
                   <Radar
                     name="Score"
@@ -199,14 +198,14 @@ export const InterviewReport = () => {
             </div>
           </div>
 
-          <div className="card p-6">
-            <h2 className="font-semibold text-slate-900 mb-4">Score per Question (0–10)</h2>
-            <div className="h-64">
+          <div className="card p-4 sm:p-6 min-w-0">
+            <h2 className="font-semibold text-slate-900 text-sm sm:text-base mb-4">Score per Question (0–10)</h2>
+            <div className="h-60 sm:h-64 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={questionBarData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis domain={[0, 10]} tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis domain={[0, 10]} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="score" fill="#0f172a" radius={[6, 6, 0, 0]} />
                 </BarChart>
@@ -216,9 +215,9 @@ export const InterviewReport = () => {
         </div>
 
         {categoryData.length > 0 && (
-          <div className="card p-6">
-            <h2 className="font-semibold text-slate-900 mb-4">Average Score by Category (%)</h2>
-            <div className="h-56">
+          <div className="card p-4 sm:p-6 min-w-0">
+            <h2 className="font-semibold text-slate-900 text-sm sm:text-base mb-4">Average Score by Category (%)</h2>
+            <div className="h-56 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />

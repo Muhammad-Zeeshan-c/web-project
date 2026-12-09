@@ -4,16 +4,16 @@ import {
   Play,
   AlertCircle,
   Coins,
-  FileText,
   Briefcase,
   CheckCircle2,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { FileDropzone } from '../components/FileDropzone';
 import { useAuth } from '../hooks/useAuth';
 import { INTERVIEW_MODES } from '../types';
-import { listAnalyses } from '../services/analyzeService';
+import { listAnalyses, deleteAnalysis } from '../services/analyzeService';
 import { startInterview } from '../services/interviewService';
 
 const COMMON_ROLES = [
@@ -42,16 +42,19 @@ export const InterviewSetup = () => {
   const [count, setCount] = useState(5);
   const [jobDescription, setJobDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [deletingCv, setDeletingCv] = useState(false);
   const [error, setError] = useState('');
 
-  const costPerQuestion = costs.INTERVIEW_QUESTION_COST ?? 15;
-  const totalCost = count * costPerQuestion;
+  const costPerQuestion = costs.INTERVIEW_QUESTION_COST ?? 10;
+  const maxAffordableQuestions = Math.max(3, Math.min(20, Math.floor(tokens / costPerQuestion)));
+  const effectiveCount = Math.min(count, maxAffordableQuestions);
+  const totalCost = effectiveCount * costPerQuestion;
   const hasEnoughTokens = tokens >= totalCost;
 
   useEffect(() => {
     listAnalyses()
       .then((items) => setPastAnalyses(items || []))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const hasCvSource = Boolean(selectedAnalysisId || file);
@@ -70,7 +73,7 @@ export const InterviewSetup = () => {
         jobDescription,
         position: position.trim(),
         mode,
-        count,
+        count: effectiveCount,
       });
 
       if (typeof data.tokensRemaining === 'number') {
@@ -81,7 +84,7 @@ export const InterviewSetup = () => {
     } catch (err) {
       setError(
         err.response?.data?.error?.message ||
-          'Could not start interview session. Any deducted tokens have been refunded.'
+        'Could not start interview session. Any deducted tokens have been refunded.'
       );
       setSubmitting(false);
     }
@@ -89,12 +92,12 @@ export const InterviewSetup = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="font-display text-3xl font-bold text-slate-900 mb-2">
+      <div className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-12">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
             Mock Interview Setup
           </h1>
-          <p className="text-slate-500">
+          <p className="text-sm sm:text-base text-slate-500">
             Configure your adaptive AI interview tailored to your CV, target role, and past performance memory.
           </p>
         </div>
@@ -133,22 +136,55 @@ export const InterviewSetup = () => {
                     >
                       Pick a previously analyzed CV (optional)
                     </label>
-                    <select
-                      id="past-cv"
-                      value={selectedAnalysisId}
-                      onChange={(e) => {
-                        setSelectedAnalysisId(e.target.value);
-                        if (e.target.value) setFile(null);
-                      }}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none"
-                    >
-                      <option value="">-- Upload a new PDF below --</option>
-                      {pastAnalyses.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.fileName} ({a.detectedRole || 'CV'} • ATS {a.atsScore}/100)
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <select
+                        id="past-cv"
+                        value={selectedAnalysisId}
+                        onChange={(e) => {
+                          setSelectedAnalysisId(e.target.value);
+                          if (e.target.value) setFile(null);
+                        }}
+                        className="w-full min-w-0 sm:flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 focus:outline-none"
+                      >
+                        <option value="">-- Upload a new PDF below --</option>
+                        {pastAnalyses.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            {a.fileName} ({a.detectedRole || 'CV'} • ATS {a.atsScore}/100)
+                          </option>
+                        ))}
+                      </select>
+
+                      {selectedAnalysisId && (
+                        <button
+                          type="button"
+                          disabled={deletingCv || submitting}
+                          onClick={async () => {
+                            if (!window.confirm('Delete this saved CV analysis?')) return;
+                            setDeletingCv(true);
+                            setError('');
+                            try {
+                              await deleteAnalysis(selectedAnalysisId);
+                              setPastAnalyses((prev) =>
+                                prev.filter((item) => item.id !== selectedAnalysisId)
+                              );
+                              setSelectedAnalysisId('');
+                            } catch (err) {
+                              setError(
+                                err.response?.data?.error?.message ||
+                                'Failed to delete saved CV.'
+                              );
+                            } finally {
+                              setDeletingCv(false);
+                            }
+                          }}
+                          title="Delete selected saved CV"
+                          className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 size={14} />
+                          {deletingCv ? 'Deleting...' : 'Delete'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
 
@@ -194,11 +230,10 @@ export const InterviewSetup = () => {
                     key={r}
                     type="button"
                     onClick={() => setPosition(r)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      position === r
-                        ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${position === r
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
                   >
                     {r}
                   </button>
@@ -208,17 +243,16 @@ export const InterviewSetup = () => {
 
             <div>
               <span className="block text-xs font-medium text-slate-600 mb-2">Interview Mode</span>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {INTERVIEW_MODES.map((m) => (
                   <button
                     key={m.value}
                     type="button"
                     onClick={() => setMode(m.value)}
-                    className={`px-3 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${
-                      mode === m.value
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                    }`}
+                    className={`px-3 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${mode === m.value
+                      ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                      }`}
                   >
                     {m.label}
                   </button>
@@ -229,25 +263,24 @@ export const InterviewSetup = () => {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label htmlFor="q-count" className="text-xs font-medium text-slate-600">
-                  Number of Questions (3–20)
+                  Number of Questions (3–{maxAffordableQuestions})
                 </label>
                 <span className="text-sm font-bold text-slate-900">
-                  {count} questions ({totalCost} tokens)
+                  {effectiveCount} questions ({totalCost} tokens)
                 </span>
               </div>
               <input
                 id="q-count"
                 type="range"
                 min={3}
-                max={20}
-                value={count}
+                max={maxAffordableQuestions}
+                value={effectiveCount}
                 onChange={(e) => setCount(Number(e.target.value))}
                 className="w-full accent-emerald-600 cursor-pointer"
               />
               <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span>3 (45 tokens)</span>
-                <span>10 (150 tokens)</span>
-                <span>20 (300 tokens)</span>
+                <span>3 ({3 * costPerQuestion} tokens)</span>
+                <span>Max affordable: {maxAffordableQuestions} ({maxAffordableQuestions * costPerQuestion} tokens)</span>
               </div>
             </div>
 
@@ -287,7 +320,7 @@ export const InterviewSetup = () => {
             <div className="inline-flex items-center gap-2 text-sm text-slate-600">
               <Coins size={16} className="text-emerald-600" />
               <span>
-                Total Cost: <strong className="text-slate-900">{totalCost} tokens</strong> ({count} × {costPerQuestion})
+                Total Cost: <strong className="text-slate-900">{totalCost} tokens</strong> ({effectiveCount} × {costPerQuestion})
               </span>
             </div>
 

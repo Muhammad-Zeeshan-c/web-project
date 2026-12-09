@@ -17,6 +17,12 @@ const InterviewSetup = lazy(() =>
 const InterviewQuestion = lazy(() =>
   import('./pages/InterviewQuestion').then((m) => ({ default: m.InterviewQuestion }))
 );
+const MockInterviewSetup = lazy(() =>
+  import('./pages/MockInterviewSetup').then((m) => ({ default: m.MockInterviewSetup }))
+);
+const MockInterviewSession = lazy(() =>
+  import('./pages/MockInterviewSession').then((m) => ({ default: m.MockInterviewSession }))
+);
 const InterviewReport = lazy(() =>
   import('./pages/InterviewReport').then((m) => ({ default: m.InterviewReport }))
 );
@@ -66,6 +72,22 @@ const App = () => {
               element={
                 <ProtectedRoute>
                   <InterviewQuestion />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mock-interview"
+              element={
+                <ProtectedRoute>
+                  <MockInterviewSetup />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mock-interview/:sessionId"
+              element={
+                <ProtectedRoute>
+                  <MockInterviewSession />
                 </ProtectedRoute>
               }
             />

@@ -122,25 +122,25 @@ export const Home = () => {
     <MainLayout>
       <section className="relative bg-mesh overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-white pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 lg:pt-28 lg:pb-32">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div className="animate-slide-up">
-              <div className="section-label mb-6">
+        <div className="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-28 lg:pb-32">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="animate-slide-up min-w-0">
+              <div className="section-label mb-5 sm:mb-6 text-[10px] sm:text-xs">
                 <Star size={12} />
                 Ace.IT — ATS Analyzer &amp; AI Interview Coach
               </div>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold text-slate-900 leading-[1.08] tracking-tight mb-6">
+              <h1 className="font-display text-2xl sm:text-4xl md:text-5xl lg:text-[56px] font-bold text-slate-900 leading-[1.12] tracking-tight mb-5 sm:mb-6">
                 Pass the ATS Filter.{' '}
                 <span className="text-emerald-600">Ace</span> Every Interview.
               </h1>
-              <p className="text-lg text-slate-500 leading-relaxed mb-8 max-w-xl">
+              <p className="text-sm sm:text-base lg:text-lg text-slate-500 leading-relaxed mb-6 sm:mb-8 max-w-xl">
                 Upload your PDF resume for an instant AI-powered ATS audit, then practice realistic Technical &amp; HR mock interviews tailored to your CV and target role.
               </p>
-              <div className="flex flex-wrap items-center gap-3 mb-8">
-                <button onClick={() => navigate('/analyze')} className="btn-primary text-base px-7 py-3.5">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 mb-6 sm:mb-8">
+                <button onClick={() => navigate('/analyze')} className="btn-primary text-sm sm:text-base px-5 sm:px-7 py-3 sm:py-3.5 w-full sm:w-auto">
                   Analyze My Resume <ArrowRight size={18} />
                 </button>
-                <button onClick={() => navigate('/interview')} className="btn-outline text-base px-7 py-3.5">
+                <button onClick={() => navigate('/interview')} className="btn-outline text-sm sm:text-base px-5 sm:px-7 py-3 sm:py-3.5 w-full sm:w-auto">
                   Prepare for Interview
                 </button>
               </div>
@@ -161,27 +161,27 @@ export const Home = () => {
         </div>
       </section>
 
-      <section className="bg-slate-900 py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <section className="bg-slate-900 py-10 sm:py-14">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             {stats.map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="font-display text-3xl font-bold text-white mb-1">{stat.value}</p>
-                <p className="text-sm text-slate-400">{stat.label}</p>
+                <p className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-white mb-1">{stat.value}</p>
+                <p className="text-xs sm:text-sm text-slate-400">{stat.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
+      <section className="py-14 sm:py-20 lg:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="text-center mb-10 sm:mb-14">
             <div className="section-label mx-auto mb-4">Two Core Modes</div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-3 sm:mb-4">
               Built for Serious Job Seekers
             </h2>
-            <p className="text-slate-500 text-lg max-w-xl mx-auto">
+            <p className="text-slate-500 text-sm sm:text-base lg:text-lg max-w-xl mx-auto">
               From resume parsing to adaptive interview coaching, Ace.IT covers your entire application pipeline.
             </p>
           </div>
@@ -204,11 +204,11 @@ export const Home = () => {
         </div>
       </section>
 
-      <section className="py-24 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
+      <section className="py-14 sm:py-20 lg:py-24 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="text-center mb-10 sm:mb-14">
             <div className="section-label mx-auto mb-4">How It Works</div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4">
               From Upload to Offer in 4 Steps
             </h2>
           </div>
@@ -234,17 +234,17 @@ export const Home = () => {
         </div>
       </section>
 
-      <section className="py-20 bg-slate-900">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
+      <section className="py-14 sm:py-20 bg-slate-900">
+        <div className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 text-center">
+          <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">
             Ready to Ace Your Next Interview?
           </h2>
-          <p className="text-slate-400 text-lg mb-8">
+          <p className="text-slate-400 text-sm sm:text-base lg:text-lg mb-8">
             Sign in with Google to claim 1,000 starter tokens and run your first ATS check.
           </p>
           <button
             onClick={() => navigate('/analyze')}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-emerald-600 text-white font-semibold text-base hover:bg-emerald-500 transition-colors duration-200 shadow-lg hover:shadow-emerald-500/25"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm sm:text-base hover:bg-emerald-500 transition-colors duration-200 shadow-lg hover:shadow-emerald-500/25 cursor-pointer"
           >
             Get Started with Ace.IT <ArrowRight size={18} />
           </button>

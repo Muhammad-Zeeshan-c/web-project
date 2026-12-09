@@ -1,5 +1,11 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { runAtsAnalysis, getAnalysisById, listUserAnalyses } from '../services/analysisService.js';
+import {
+  runAtsAnalysis,
+  getAnalysisById,
+  listUserAnalyses,
+  deleteAnalysisById,
+  generateCoverLetterForAnalysis,
+} from '../services/analysisService.js';
 
 export const createAnalysis = asyncHandler(async (req, res) => {
   const data = await runAtsAnalysis({
@@ -31,5 +37,28 @@ export const getMyAnalyses = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     data: { analyses },
+  });
+});
+
+export const deleteAnalysis = asyncHandler(async (req, res) => {
+  const data = await deleteAnalysisById({
+    userId: req.user.id,
+    analysisId: req.params.id,
+  });
+  res.json({
+    success: true,
+    data,
+  });
+});
+
+export const createCoverLetter = asyncHandler(async (req, res) => {
+  const data = await generateCoverLetterForAnalysis({
+    userId: req.user.id,
+    analysisId: req.params.id,
+    params: req.body,
+  });
+  res.json({
+    success: true,
+    data,
   });
 });

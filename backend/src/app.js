@@ -12,6 +12,7 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import analyzeRoutes from './routes/analyzeRoutes.js';
 import interviewRoutes from './routes/interviewRoutes.js';
+import mockInterviewRoutes from './routes/mockInterviewRoutes.js';
 import historyRoutes from './routes/historyRoutes.js';
 
 export const createApp = () => {
@@ -59,6 +60,7 @@ export const createApp = () => {
   protectedRouter.use('/user', requireDbUser, userRoutes);
   protectedRouter.use('/analyze', requireDbUser, analyzeRoutes);
   protectedRouter.use('/interview', requireDbUser, interviewRoutes);
+  protectedRouter.use('/mock-interview', requireDbUser, mockInterviewRoutes);
   protectedRouter.use('/history', requireDbUser, historyRoutes);
 
   app.use('/api', protectedRouter);

@@ -79,6 +79,8 @@ test('Unauthenticated requests to protected routes return 401', async () => {
     ['/api/analyze/507f1f77bcf86cd799439011', 'GET'],
     ['/api/interview/507f1f77bcf86cd799439011', 'GET'],
     ['/api/interview/start', 'POST'],
+    ['/api/mock-interview/start', 'POST'],
+    ['/api/mock-interview/507f1f77bcf86cd799439011/next', 'POST'],
   ];
 
   for (const [path, method] of endpoints) {
@@ -165,9 +167,22 @@ test('Session creation grants 1000 tokens once and isolates User A and User B', 
   assert.equal(getOwnSession.status, 200);
   assert.equal(getOwnSession.json.data.session.questions[0].rubric, undefined);
 
-  // User B cannot read User A's analysis
+  // User B cannot read, delete, or generate cover letter for User A's analysis
   const bReadAnalysis = await apiFetch(`/api/analyze/${analysisADoc._id}`, { token: TOKEN_B });
   assert.equal(bReadAnalysis.status, 404);
+
+  const bDeleteAnalysis = await apiFetch(`/api/analyze/${analysisADoc._id}`, {
+    method: 'DELETE',
+    token: TOKEN_B,
+  });
+  assert.equal(bDeleteAnalysis.status, 404);
+
+  const bCoverLetter = await apiFetch(`/api/analyze/${analysisADoc._id}/cover-letter`, {
+    method: 'POST',
+    token: TOKEN_B,
+    body: { jobTitle: 'Software Engineer', companyName: 'Acme' },
+  });
+  assert.equal(bCoverLetter.status, 404);
 
   // User B cannot read User A's interview session
   const bReadSession = await apiFetch(`/api/interview/${sessionADoc._id}`, { token: TOKEN_B });
@@ -193,6 +208,13 @@ test('Session creation grants 1000 tokens once and isolates User A and User B', 
     token: TOKEN_B,
   });
   assert.equal(bFinish.status, 404);
+
+  const bMockNext = await apiFetch(`/api/mock-interview/${sessionADoc._id}/next`, {
+    method: 'POST',
+    token: TOKEN_B,
+    body: { questionNo: 1, answerMode: 'text', answerText: 'Hijack' },
+  });
+  assert.equal(bMockNext.status, 404);
 
   // User B cannot start an interview using User A's analysisId
   const bStartFromA = await apiFetch('/api/interview/start', {

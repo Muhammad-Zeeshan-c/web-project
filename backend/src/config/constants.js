@@ -1,12 +1,14 @@
 export const TOKEN_COSTS = Object.freeze({
   SIGNUP_BONUS: 1000,
   ANALYSIS_COST: 50,
-  INTERVIEW_QUESTION_COST: 15,
+  INTERVIEW_QUESTION_COST: 10,
+  COVER_LETTER_COST: 25,
 });
 
 export const INTERVIEW_LIMITS = Object.freeze({
   MIN_QUESTIONS: 3,
   MAX_QUESTIONS: 20,
+  MOCK_MAX_QUESTIONS: 20,
 });
 
 export const INTERVIEW_MODES = Object.freeze(['technical', 'hr', 'both']);

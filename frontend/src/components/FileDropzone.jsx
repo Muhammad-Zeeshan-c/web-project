@@ -103,7 +103,7 @@ export const FileDropzone = ({ onFileSelected, selectedFile = null, onClear, dis
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={!disabled ? () => inputRef.current?.click() : undefined}
-        className={`relative border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 cursor-pointer select-none
+        className={`relative border-2 border-dashed rounded-2xl p-5 sm:p-10 text-center transition-all duration-300 cursor-pointer select-none
           ${isDragging ? 'border-emerald-500 bg-emerald-50 scale-[1.01]' : 'border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-white'}
           ${disabled ? 'opacity-60 cursor-not-allowed pointer-events-none' : ''}
         `}

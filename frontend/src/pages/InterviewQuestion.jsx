@@ -240,11 +240,11 @@ export const InterviewQuestion = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
         {/* Progress Header */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+            <span className="truncate max-w-[180px] sm:max-w-none">
               {session.position} • {session.mode.toUpperCase()}
             </span>
             <span>
@@ -260,7 +260,7 @@ export const InterviewQuestion = () => {
         </div>
 
         {/* Question Card */}
-        <div className="card p-6 sm:p-8 space-y-5">
+        <div className="card p-4 sm:p-8 space-y-5 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
               {currentQuestion.category}
@@ -278,7 +278,7 @@ export const InterviewQuestion = () => {
             </span>
           </div>
 
-          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+          <h1 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 leading-snug break-words">
             {currentQuestion.text}
           </h1>
 

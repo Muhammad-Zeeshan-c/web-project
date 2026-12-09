@@ -7,6 +7,8 @@ const questionSchema = new mongoose.Schema(
     category: { type: String, required: true },
     topic: { type: String, default: '' },
     difficulty: { type: String, enum: ['easy', 'medium', 'hard'], default: 'medium' },
+    timeLimitSeconds: { type: Number, min: 30, max: 300, default: 90 },
+    isFollowUp: { type: Boolean, default: false },
     rubric: { type: [String], default: [] },
     idealAnswerHint: { type: String, default: '' },
     answerMode: { type: String, enum: ['text', 'voice', null], default: null },
@@ -60,10 +62,15 @@ const interviewSessionSchema = new mongoose.Schema(
       enum: ['technical', 'hr', 'both'],
       required: true,
     },
+    sessionType: {
+      type: String,
+      enum: ['standard', 'mock'],
+      default: 'standard',
+    },
     totalQuestions: {
       type: Number,
       required: true,
-      min: 3,
+      min: 1,
       max: 20,
     },
     tokensCharged: {

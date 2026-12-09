@@ -37,13 +37,13 @@ export const Login = () => {
 
   return (
     <MainLayout>
-      <div className="min-h-[calc(100vh-14rem)] flex items-center justify-center px-4 py-16 bg-slate-50">
-        <div className="w-full max-w-md card-elevated p-8 text-center animate-fade-in">
-          <div className="flex justify-center mb-6">
+      <div className="min-h-[calc(100vh-14rem)] flex items-center justify-center px-3 sm:px-4 py-10 sm:py-16 bg-slate-50">
+        <div className="w-full max-w-md card-elevated p-5 sm:p-8 text-center animate-fade-in">
+          <div className="flex justify-center mb-5 sm:mb-6">
             <Logo to="" />
           </div>
 
-          <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2">
             Sign in to Ace.IT
           </h1>
           <p className="text-sm text-slate-500 mb-6">

@@ -4,9 +4,9 @@ import { ResumeAnalysis } from '../models/ResumeAnalysis.js';
 import { ApiError } from '../utils/ApiError.js';
 import { extractTextFromPdf } from './pdfService.js';
 import { deductTokens, refundTokens } from './tokenService.js';
-import { buildAtsAnalysisPrompt } from './promptService.js';
+import { buildAtsAnalysisPrompt, buildCoverLetterPrompt } from './promptService.js';
 import { callJsonCompletion } from './aiService.js';
-import { atsAnalysisSchema } from '../validators/aiSchemas.js';
+import { atsAnalysisSchema, coverLetterSchema } from '../validators/aiSchemas.js';
 import { logger } from '../utils/logger.js';
 
 export const runAtsAnalysis = async ({ userId, file, jobDescription = '' }) => {
@@ -119,4 +119,69 @@ export const listUserAnalyses = async ({ userId, limit = 20 }) => {
     detectedRole: d.result?.detectedRole || '',
     createdAt: d.createdAt,
   }));
+};
+
+export const deleteAnalysisById = async ({ userId, analysisId }) => {
+  const deleted = await ResumeAnalysis.findOneAndDelete({ _id: analysisId, userId }).lean();
+  if (!deleted) {
+    throw new ApiError(404, 'Analysis not found');
+  }
+  logger.info('ats_analysis_deleted', { userId: userId.toString(), analysisId });
+  return { id: analysisId, deleted: true };
+};
+
+export const generateCoverLetterForAnalysis = async ({ userId, analysisId, params }) => {
+  const analysis = await ResumeAnalysis.findOne({ _id: analysisId, userId }).lean();
+  if (!analysis) {
+    throw new ApiError(404, 'Analysis not found');
+  }
+
+  const cost = TOKEN_COSTS.COVER_LETTER_COST;
+  const userDoc = await User.findById(userId).select('tokens name email').lean();
+  const available = userDoc ? userDoc.tokens : 0;
+  if (available < cost) {
+    throw new ApiError(402, `Insufficient tokens. Required ${cost}, available ${available}.`, {
+      required: cost,
+      available,
+    });
+  }
+
+  const { systemPrompt, userPrompt } = buildCoverLetterPrompt({
+    cvText: analysis.parsedText,
+    jobDescription: params.jobDescription || analysis.jobDescription || '',
+    jobTitle: params.jobTitle,
+    jobId: params.jobId,
+    companyName: params.companyName,
+    recruiterTitle: params.recruiterTitle,
+    employerAddress: params.employerAddress,
+    employerContact: params.employerContact,
+    candidateName: params.candidateName || userDoc?.name || '',
+    candidateAddress: params.candidateAddress,
+    candidatePhone: params.candidatePhone,
+    candidateEmail: params.candidateEmail || userDoc?.email || '',
+    tone: params.tone,
+  });
+
+  const coverLetter = await callJsonCompletion({
+    systemPrompt,
+    userPrompt,
+    schema: coverLetterSchema,
+    temperature: 0.3,
+    maxTokens: 3000,
+  });
+
+  const tokensRemaining = await deductTokens({
+    userId,
+    amount: cost,
+    type: 'cover_letter',
+    refId: analysisId,
+    note: `Cover letter for ${params.jobTitle} at ${params.companyName}`,
+  });
+
+  logger.info('cover_letter_generated', {
+    userId: userId.toString(),
+    analysisId,
+  });
+
+  return { coverLetter, tokensRemaining };
 };

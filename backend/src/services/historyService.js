@@ -15,7 +15,7 @@ export const getUserHistory = async ({ userId, page = 1, limit = 10, type = 'all
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .select('position mode totalQuestions status overall.score createdAt completedAt questions.answeredAt questions.skipped')
+        .select('position mode sessionType totalQuestions status overall.score createdAt completedAt questions.answeredAt questions.skipped')
         .lean(),
       InterviewSession.countDocuments({ userId }),
     ]);
@@ -27,6 +27,7 @@ export const getUserHistory = async ({ userId, page = 1, limit = 10, type = 'all
           id: s._id.toString(),
           position: s.position,
           mode: s.mode,
+          sessionType: s.sessionType || 'standard',
           totalQuestions: s.totalQuestions,
           status: s.status,
           overallScore: s.overall?.score ?? null,

@@ -64,3 +64,47 @@ export const historyQuerySchema = z
     type: z.enum(['all', 'interviews', 'analyses']).default('all'),
   })
   .strict();
+
+export const coverLetterBodySchema = z
+  .object({
+    jobTitle: z.string().trim().min(2, 'Job title is required').max(120),
+    jobId: z.string().trim().max(60).optional().default(''),
+    companyName: z.string().trim().min(1, 'Company name is required').max(120),
+    recruiterTitle: z.string().trim().max(120).optional().default('Hiring Manager'),
+    employerAddress: z.string().trim().max(200).optional().default(''),
+    employerContact: z.string().trim().max(120).optional().default(''),
+    candidateName: z.string().trim().max(120).optional().default(''),
+    candidateAddress: z.string().trim().max(200).optional().default(''),
+    candidatePhone: z.string().trim().max(40).optional().default(''),
+    candidateEmail: z.string().trim().max(120).optional().default(''),
+    jobDescription: z.string().max(UPLOAD_LIMITS.MAX_JD_TEXT_CHARS).optional().default(''),
+    tone: z.enum(['formal', 'friendly', 'confident']).optional().default('formal'),
+  })
+  .strict();
+
+export const startMockBodySchema = z
+  .object({
+    analysisId: objectIdSchema.optional(),
+    jobDescription: z
+      .string()
+      .max(UPLOAD_LIMITS.MAX_JD_TEXT_CHARS, 'Job description is too long')
+      .optional()
+      .default(''),
+    position: z.string().trim().min(2, 'Position is required').max(120),
+    mode: z.enum(INTERVIEW_MODES),
+  })
+  .strict();
+
+export const mockStepBodySchema = z
+  .object({
+    questionNo: z.coerce.number().int().min(1).max(INTERVIEW_LIMITS.MOCK_MAX_QUESTIONS),
+    answerMode: z.enum(ANSWER_MODES).optional().default('text'),
+    answerText: z
+      .string()
+      .max(UPLOAD_LIMITS.MAX_ANSWER_TEXT_CHARS, 'Answer is too long')
+      .optional()
+      .default(''),
+    timedOut: z.boolean().optional().default(false),
+    skipped: z.boolean().optional().default(false),
+  })
+  .strict();

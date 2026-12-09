@@ -59,12 +59,12 @@ export const Analyze = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="font-display text-3xl font-bold text-slate-900 mb-2">
+      <div className="max-w-3xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-12">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
             ATS Resume Analyzer
           </h1>
-          <p className="text-slate-500">
+          <p className="text-sm sm:text-base text-slate-500">
             Upload your PDF resume to get an AI-powered ATS score, missing keyword gaps, and formatting fixes.
           </p>
         </div>

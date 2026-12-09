@@ -10,10 +10,12 @@ import {
   Sparkles,
   FileText,
   AlertCircle,
+  Mail,
 } from 'lucide-react';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ScoreRing } from '../components/ScoreRing';
 import { Loader } from '../components/Loader';
+import { CoverLetterModal } from '../components/CoverLetterModal';
 import { getAnalysisById } from '../services/analyzeService';
 import { exportAtsReportPdf } from '../utils/exportPdf';
 
@@ -35,6 +37,7 @@ export const AnalyzeResult = () => {
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showCoverLetter, setShowCoverLetter] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -81,26 +84,26 @@ export const AnalyzeResult = () => {
 
   return (
     <DashboardLayout>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
         {/* Top Header + Required Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 mb-1">
-              <FileText size={13} />
-              <span>{analysis.fileName}</span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 mb-1">
+              <FileText size={13} className="flex-shrink-0" />
+              <span className="truncate max-w-[200px] sm:max-w-xs">{analysis.fileName}</span>
               <span>•</span>
               <span>{new Date(analysis.createdAt).toLocaleDateString()}</span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900">
               ATS Analysis Report
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => exportAtsReportPdf(analysis)}
-              className="btn-outline text-xs px-4 py-2.5"
+              className="btn-outline text-xs px-3 sm:px-4 py-2.5"
             >
               <Download size={14} />
               Export Report
@@ -108,10 +111,18 @@ export const AnalyzeResult = () => {
             <button
               type="button"
               onClick={() => navigate('/analyze')}
-              className="btn-secondary text-xs px-4 py-2.5"
+              className="btn-secondary text-xs px-3 sm:px-4 py-2.5"
             >
               <RotateCcw size={14} />
               New Analysis
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCoverLetter(true)}
+              className="btn-outline text-xs px-3 sm:px-4 py-2.5 col-span-2 sm:col-span-1"
+            >
+              <Mail size={14} />
+              Generate Cover Letter
             </button>
             <button
               type="button"
@@ -122,7 +133,7 @@ export const AnalyzeResult = () => {
                   )}`
                 )
               }
-              className="btn-primary text-xs px-4 py-2.5"
+              className="btn-primary text-xs px-3 sm:px-4 py-2.5 col-span-2 sm:col-span-1"
             >
               Prepare for Interview
               <ArrowRight size={14} />
@@ -288,6 +299,12 @@ export const AnalyzeResult = () => {
           </div>
         </div>
       </div>
+      {showCoverLetter && (
+        <CoverLetterModal
+          analysis={analysis}
+          onClose={() => setShowCoverLetter(false)}
+        />
+      )}
     </DashboardLayout>
   );
 };

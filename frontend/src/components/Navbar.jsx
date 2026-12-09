@@ -9,6 +9,7 @@ const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Analyze', to: '/analyze' },
   { label: 'Prepare', to: '/interview' },
+  { label: 'Mock Interview', to: '/mock-interview' },
 ];
 
 export const Navbar = () => {
@@ -29,20 +30,21 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[var(--color-slate-900)]/95 backdrop-blur-md border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Logo />
+          <Logo dark />
 
           <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive(link.to)
-                  ? 'bg-slate-100 text-slate-900'
-                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  isActive(link.to)
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
               >
                 {link.label}
               </Link>
@@ -52,27 +54,28 @@ export const Navbar = () => {
           <div className="hidden md:flex items-center gap-2.5">
             <Link
               to="/history"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${isActive('/history')
-                ? 'bg-slate-100 text-slate-900'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                isActive('/history')
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+              }`}
             >
               <History size={15} />
               History
             </Link>
 
             {isAuthenticated ? (
-              <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+              <div className="flex items-center gap-2.5 pl-2 border-l border-slate-700">
                 <TokenBadge tokens={tokens} />
                 {user?.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.name || 'User'}
                     referrerPolicy="no-referrer"
-                    className="w-8 h-8 rounded-full border border-slate-200 object-cover"
+                    className="w-8 h-8 rounded-full border border-slate-700 object-cover"
                   />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
                     {(user?.name || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -80,7 +83,7 @@ export const Navbar = () => {
                   type="button"
                   onClick={handleLogout}
                   title="Sign out"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-red-400 hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   <LogOut size={14} />
                   Logout
@@ -101,7 +104,7 @@ export const Navbar = () => {
           <button
             type="button"
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -110,29 +113,30 @@ export const Navbar = () => {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-100 bg-white animate-fade-in">
+        <div className="md:hidden border-t border-slate-800 bg-[var(--color-slate-900)] animate-fade-in">
           <div className="px-4 py-3 space-y-1">
             {[...navLinks, { label: 'History', to: '/history' }].map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
                 onClick={() => setMobileOpen(false)}
-                className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive(link.to)
-                  ? 'bg-slate-100 text-slate-900'
-                  : 'text-slate-600 hover:bg-slate-50'
-                  }`}
+                className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive(link.to)
+                    ? 'bg-slate-800 text-white'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                }`}
               >
                 {link.label}
               </Link>
             ))}
 
             {isAuthenticated ? (
-              <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between px-2">
+              <div className="pt-2 mt-2 border-t border-slate-800 flex items-center justify-between px-2">
                 <TokenBadge tokens={tokens} />
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-slate-800"
                 >
                   <LogOut size={15} />
                   Logout

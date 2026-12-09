@@ -63,6 +63,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 
@@ -70,6 +72,19 @@ body {
   font-family: 'Inter', sans-serif;
   background-color: #f8fafc;
   color: #0f172a;
+  overflow-x: hidden;
+  max-width: 100%;
+  min-width: 300px;
+}
+
+#root {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+h1, h2, h3, h4 {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 

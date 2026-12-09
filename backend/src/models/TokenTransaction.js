@@ -10,7 +10,7 @@ const tokenTransactionSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['signup_bonus', 'analysis', 'interview', 'refund'],
+      enum: ['signup_bonus', 'analysis', 'interview', 'cover_letter', 'refund'],
       required: true,
     },
     amount: {
