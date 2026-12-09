@@ -10,6 +10,7 @@ const navLinks = [
   { label: 'Analyze', to: '/analyze' },
   { label: 'Prepare', to: '/interview' },
   { label: 'Mock Interview', to: '/mock-interview' },
+  { label: 'Tracker', to: '/tracker' },
 ];
 
 export const Navbar = () => {

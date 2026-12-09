@@ -27,6 +27,7 @@ const InterviewReport = lazy(() =>
   import('./pages/InterviewReport').then((m) => ({ default: m.InterviewReport }))
 );
 const History = lazy(() => import('./pages/History').then((m) => ({ default: m.History })));
+const JobTracker = lazy(() => import('./pages/JobTracker').then((m) => ({ default: m.JobTracker })));
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
 
 const PageFallback = () => (
@@ -104,6 +105,14 @@ const App = () => {
               element={
                 <ProtectedRoute>
                   <History />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tracker"
+              element={
+                <ProtectedRoute>
+                  <JobTracker />
                 </ProtectedRoute>
               }
             />

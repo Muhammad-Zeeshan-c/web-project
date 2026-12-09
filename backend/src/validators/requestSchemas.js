@@ -108,3 +108,40 @@ export const mockStepBodySchema = z
     skipped: z.boolean().optional().default(false),
   })
   .strict();
+
+const JOB_STATUS_ENUM = [
+  'applied',
+  'interviewed',
+  'offer_received',
+  'accepted',
+  'rejected',
+  'not_interested',
+];
+const WORK_MODE_ENUM = ['remote', 'onsite', 'hybrid'];
+
+export const createJobBodySchema = z
+  .object({
+    company: z.string().trim().min(1, 'Company is required').max(120),
+    position: z.string().trim().min(1, 'Position is required').max(120),
+    location: z.string().trim().max(120).optional().default(''),
+    workMode: z.enum(WORK_MODE_ENUM).optional().default('onsite'),
+    status: z.enum(JOB_STATUS_ENUM).optional().default('applied'),
+    dateApplied: z.coerce.date().optional(),
+    salary: z.string().trim().max(60).optional().default(''),
+    note: z.string().trim().max(1000).optional().default(''),
+  })
+  .strict();
+
+export const updateJobBodySchema = z
+  .object({
+    company: z.string().trim().min(1).max(120).optional(),
+    position: z.string().trim().min(1).max(120).optional(),
+    location: z.string().trim().max(120).optional(),
+    workMode: z.enum(WORK_MODE_ENUM).optional(),
+    status: z.enum(JOB_STATUS_ENUM).optional(),
+    dateApplied: z.coerce.date().optional(),
+    salary: z.string().trim().max(60).optional(),
+    note: z.string().trim().max(1000).optional(),
+  })
+  .strict()
+  .refine((obj) => Object.keys(obj).length > 0, 'At least one field is required');

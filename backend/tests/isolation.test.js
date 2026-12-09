@@ -10,6 +10,7 @@ import { User } from '../src/models/User.js';
 import { TokenTransaction } from '../src/models/TokenTransaction.js';
 import { ResumeAnalysis } from '../src/models/ResumeAnalysis.js';
 import { InterviewSession } from '../src/models/InterviewSession.js';
+import { JobApplication } from '../src/models/JobApplication.js';
 
 let server;
 let baseUrl;
@@ -63,6 +64,7 @@ after(async () => {
     await Promise.all([
       ResumeAnalysis.deleteMany({ userId: { $in: userIds } }),
       InterviewSession.deleteMany({ userId: { $in: userIds } }),
+      JobApplication.deleteMany({ userId: { $in: userIds } }),
       TokenTransaction.deleteMany({ userId: { $in: userIds } }),
       User.deleteMany({ _id: { $in: userIds } }),
     ]);
@@ -81,6 +83,8 @@ test('Unauthenticated requests to protected routes return 401', async () => {
     ['/api/interview/start', 'POST'],
     ['/api/mock-interview/start', 'POST'],
     ['/api/mock-interview/507f1f77bcf86cd799439011/next', 'POST'],
+    ['/api/jobs', 'GET'],
+    ['/api/jobs', 'POST'],
   ];
 
   for (const [path, method] of endpoints) {
@@ -242,4 +246,30 @@ test('Session creation grants 1000 tokens once and isolates User A and User B', 
     body: { questionNo: 1, tokens: 99999 },
   });
   assert.equal(extraFieldRes.status, 400);
+
+  // Job Tracker isolation: User A creates a job; User B cannot list, update, or delete it
+  const jobCreateA = await apiFetch('/api/jobs', {
+    method: 'POST',
+    token: TOKEN_A,
+    body: { company: 'Acme', position: 'Engineer', workMode: 'remote', status: 'applied' },
+  });
+  assert.equal(jobCreateA.status, 201);
+  const jobId = jobCreateA.json.data.job.id;
+
+  const jobsB = await apiFetch('/api/jobs', { token: TOKEN_B });
+  assert.equal(jobsB.status, 200);
+  assert.equal(jobsB.json.data.jobs.length, 0);
+
+  const bPatchJob = await apiFetch(`/api/jobs/${jobId}`, {
+    method: 'PATCH',
+    token: TOKEN_B,
+    body: { status: 'accepted' },
+  });
+  assert.equal(bPatchJob.status, 404);
+
+  const bDelJob = await apiFetch(`/api/jobs/${jobId}`, {
+    method: 'DELETE',
+    token: TOKEN_B,
+  });
+  assert.equal(bDelJob.status, 404);
 });

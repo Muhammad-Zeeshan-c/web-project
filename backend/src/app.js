@@ -14,6 +14,7 @@ import analyzeRoutes from './routes/analyzeRoutes.js';
 import interviewRoutes from './routes/interviewRoutes.js';
 import mockInterviewRoutes from './routes/mockInterviewRoutes.js';
 import historyRoutes from './routes/historyRoutes.js';
+import jobRoutes from './routes/jobRoutes.js';
 
 export const createApp = () => {
   const app = express();
@@ -62,6 +63,7 @@ export const createApp = () => {
   protectedRouter.use('/interview', requireDbUser, interviewRoutes);
   protectedRouter.use('/mock-interview', requireDbUser, mockInterviewRoutes);
   protectedRouter.use('/history', requireDbUser, historyRoutes);
+  protectedRouter.use('/jobs', requireDbUser, jobRoutes);
 
   app.use('/api', protectedRouter);
 

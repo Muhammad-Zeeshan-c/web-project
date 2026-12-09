@@ -1,0 +1,638 @@
+=====================================================================
+MASTER PROMPT: ATS RESUME ANALYZER + AI INTERVIEW PREPARER
+(For Google Antigravity - agent-first, multi-step build)
+=====================================================================
+
+---------------------------------------------------------------------
+0. HOW YOU (THE AGENT) MUST WORK
+---------------------------------------------------------------------
+- You are a senior full-stack engineer. Build this project end to end.
+- SCOPE NOTE: This is a college end-semester class project, not a
+  production SaaS. Keep the architecture clean and the code readable
+  and well commented so I can explain it in a viva/demo. Prefer simple,
+  correct solutions over enterprise-grade complexity (no
+  microservices, queues, Redis, Docker/Kubernetes, CI pipelines, or
+  payment systems). BUT security and data isolation (Section 15) are
+  NOT optional: they must be correct even in this simple version.
+- FIRST, before writing any code, do these two things in order:
+    1. Inspect the existing frontend (about 20% done, frontend only).
+       Summarize what exists, what is reusable, and what you will
+       refactor. Do NOT blindly rewrite good existing UI; migrate it
+       into the required structure.
+    2. Output the "PREREQUISITES CHECKLIST" (Section 1) and STOP.
+       Wait for me to confirm I have the keys/accounts before coding
+       anything that depends on them.
+- Work from a living roadmap file (Section 12). Create ROADMAP.md at the
+  project root. Complete tasks IN ORDER. After finishing each task,
+  tick its checkbox ([ ] -> [x]), add a one-line note of what was done,
+  verify it works (run it / test it), then move to the next. Never skip
+  ahead. If a task is blocked, mark it [!] with the reason and ask me.
+- Use Artifacts (task list, implementation plan, walkthrough) for
+  planning and verification. Use the terminal and browser to actually
+  run and test the app, not just write code.
+- You have full creative control over UI/UX and any change needed to
+  meet the requirements. Keep the design modern, clean, responsive,
+  and consistent (dark/light friendly, good empty/loading/error states).
+- Use React JSX (NOT TypeScript / TSX) for the frontend. Use plain
+  JavaScript (ES modules) for the backend.
+- Never hardcode secrets. Use .env files and provide .env.example files.
+  Add .env and service-account files to .gitignore.
+
+---------------------------------------------------------------------
+1. PREREQUISITES CHECKLIST (tell me this BEFORE starting)
+---------------------------------------------------------------------
+Output this list to me with short step-by-step instructions for each
+item, then wait for my confirmation:
+
+  a) Node.js (LTS 20+) and npm installed.
+  b) OpenRouter API key (https://openrouter.ai/keys) and which model
+     slug to use. Recommend one good low-cost/free model with JSON
+     output support and make the model name an env variable.
+  c) Firebase project with:
+       - Authentication enabled, Google sign-in provider turned on
+       - A Web App created (gives the client config keys for frontend)
+       - A Service Account private key (for Firebase Admin SDK on the
+         backend to verify ID tokens)
+       - Authorized domains including localhost
+  d) MongoDB: either a free MongoDB Atlas cluster connection string or
+     a local MongoDB URI.
+  e) A Chromium-based browser (Chrome/Edge) for testing Web Speech API
+     (Firefox does not support SpeechRecognition).
+  f) Any other tool/service you discover you need during planning.
+Also list every environment variable required for frontend and backend.
+
+---------------------------------------------------------------------
+2. PRODUCT OVERVIEW
+---------------------------------------------------------------------
+A web app where a logged-in user can:
+  1. Upload a CV (PDF) and get an AI-powered ATS analysis.
+  2. Practice a realistic mock interview generated from their CV, job
+     description and target role, answer by text OR voice, and get
+     each answer scored with feedback plus a final report with
+     analytics.
+  3. Review all past analyses/interviews in a History page.
+The AI keeps per-user memory so it does not repeat questions and can
+adapt to the user's weak areas over time (not stateless).
+
+Login is mandatory: no resume analysis and no interview without being
+logged in (Firebase Google Auth).
+
+---------------------------------------------------------------------
+3. TECH STACK
+---------------------------------------------------------------------
+Frontend: React (JSX) + Vite, React Router, Tailwind CSS (or equivalent
+          clean CSS approach), Recharts (or Chart.js) for analytics,
+          Firebase JS SDK (auth), Axios/fetch, Web Speech API.
+Backend:  Node.js + Express, MongoDB + Mongoose, Firebase Admin SDK,
+          Multer (memory storage) for PDF upload, pdf-parse (or
+          pdfjs-dist) for text extraction, OpenRouter via its
+          OpenAI-compatible chat completions endpoint, Zod or Joi for
+          validation, helmet, cors, express-rate-limit, morgan.
+
+---------------------------------------------------------------------
+4. REQUIRED PROJECT STRUCTURE
+---------------------------------------------------------------------
+<project-root>/
+|-- ROADMAP.md
+|-- README.md
+|-- .gitignore
+|-- frontend/
+|   |-- .env.example
+|   |-- package.json, vite.config.js, index.html
+|   `-- src/
+|       |-- assets/
+|       |-- components/      (Navbar, ScoreRing, FileDropzone, Loader,
+|       |                     QuestionCard, VoiceRecorder, ProtectedRoute,
+|       |                     TokenBadge, charts, etc.)
+|       |-- context/         (AuthContext, TokenContext/UserContext,
+|       |                     InterviewContext)
+|       |-- hooks/           (useAuth, useSpeechRecognition, useTokens,
+|       |                     useInterviewSession)
+|       |-- pages/           (Home, Login, Analyze, AnalyzeResult,
+|       |                     InterviewSetup, InterviewQuestion,
+|       |                     InterviewReport, History, NotFound)
+|       |-- services/        (api client with auth interceptor,
+|       |                     authService, analyzeService,
+|       |                     interviewService, historyService)
+|       |-- types/           (JSDoc typedefs / constants / enums only,
+|       |                     since we use JSX not TS)
+|       |-- utils/
+|       |-- App.jsx
+|       `-- main.jsx
+`-- backend/
+    |-- .env.example
+    |-- package.json
+    |-- server.js            (entry: boot, connect DB, listen)
+    `-- src/
+        |-- app.js           (express app, middleware, route mounting)
+        |-- config/          (env, db connection, firebase admin,
+        |                     openrouter client, constants like costs)
+        |-- models/          (User, TokenTransaction, ResumeAnalysis,
+        |                     InterviewSession, UserMemory)
+        |-- controllers/     (auth, analyze, interview, history, user)
+        |-- services/        (aiService, pdfService, tokenService,
+        |                     promptService, memoryService,
+        |                     analysisService, interviewService)
+        |-- routes/          (authRoutes, analyzeRoutes,
+        |                     interviewRoutes, historyRoutes, userRoutes)
+        |-- middleware/      (verifyFirebaseToken, requireTokens,
+        |                     errorHandler, upload, validate,
+        |                     rateLimiter)
+        |-- validators/      (request schemas)
+        `-- utils/           (ApiError, asyncHandler, logger,
+                              safeJsonParse, hashing helpers)
+Follow MVC: routes -> middleware -> controllers -> services -> models.
+Controllers stay thin; business logic lives in services.
+
+---------------------------------------------------------------------
+5. AUTH & NAVIGATION
+---------------------------------------------------------------------
+- Firebase Google Sign-In on the frontend. Frontend sends the Firebase
+  ID token as "Authorization: Bearer <token>" on every API call.
+- Backend middleware verifies the token with Firebase Admin. On first
+  verified request (or on a /auth/session call) upsert the user in
+  MongoDB with 1000 starting tokens (only once, on creation).
+- Navbar (all pages): Home | Analyze | Prepare on the left/center,
+  History button, and Login/Logout (with avatar + token balance badge)
+  at the RIGHT edge.
+- Protect routes: if not logged in, Analyze / Prepare / History /
+  results / interview / report routes redirect to /login (and return
+  the user to the intended page after login). Backend also rejects
+  unauthenticated requests with 401 - never trust the frontend only.
+
+---------------------------------------------------------------------
+6. ROUTES (each is its own page)
+---------------------------------------------------------------------
+Frontend routes:
+  /                          Home (landing, explains the two modes)
+  /login                     Login
+  /analyze                   Upload CV -> run ATS analysis
+  /analyze/result/:analysisId   ATS result page (see 7)
+  /interview                 Interview setup form (see 8)
+  /interview/:sessionId/q/:questionNo   One question per page
+  /interview-report/:sessionId          Final report
+  /history                   List of all past interviews (and analyses)
+Clicking an interview in History opens its /interview-report/:sessionId
+page, which must render EXACTLY the same report as right after the
+interview (load stored data from DB, same component).
+Use URL-driven state (session id + question number) so refresh/back
+works and the user can resume an unfinished session.
+
+---------------------------------------------------------------------
+7. MODE 1: ATS ANALYZER
+---------------------------------------------------------------------
+Flow: user uploads a PDF CV (validate type PDF, max ~5 MB) -> backend
+extracts text -> sends to the AI -> returns structured analysis.
+Handle scanned/empty PDFs gracefully (detect too-little text and show
+a clear error WITHOUT charging tokens).
+
+AI must return strict JSON (validate with a schema, retry once on
+invalid JSON) containing at least:
+  - atsScore (0-100) and a short summary
+  - strongPoints[]
+  - missingKeywords[]  (if a job description was provided, relative
+                        to it; otherwise relative to common keywords
+                        for the inferred role)
+  - formattingIssues[]
+  - complianceIssues[] (ATS parseability: tables/columns/images/
+                        headers, missing sections, contact info, dates,
+                        length, fonts, etc.)
+  - improvements[]     (actionable, prioritized points)
+  - detected role/skills (used later to prefill interview setup)
+Result page shows: score ring, sections for each list above, plus
+buttons at the TOP: "Export Report" (download as PDF, client-side),
+"New Analysis", and a NEW button "Prepare for Interview".
+
+"Prepare for Interview" from the result page:
+  - Goes to the interview setup page but does NOT ask for CV again;
+    reuse the already-parsed CV text of this analysis (pass
+    analysisId; backend fetches stored parsed text).
+  - Asks only for: Job Description (optional), Position/Job Title
+    (prefill from detected role), Interview Mode (Technical / HR /
+    Both), Number of Questions.
+
+Optional Job Description can also be offered on the Analyze page to
+improve keyword matching (optional field).
+
+---------------------------------------------------------------------
+8. MODE 2: INTERVIEW PREP
+---------------------------------------------------------------------
+Direct entry from the "Prepare" nav button -> /interview setup form
+asks for: upload CV (PDF), Job Description (optional), Position,
+Interview Mode (Technical | HR | Both), Number of Questions
+(sensible min/max, e.g. 3-20; show total token cost live: N x 15).
+Users may also pick a previously analyzed CV instead of re-uploading
+(nice-to-have).
+
+On "Start Session":
+  - Backend validates, charges tokens (Section 10), parses CV, builds
+    the prompt (CV text + JD + position + mode + count + USER MEMORY),
+    calls the AI, validates JSON, creates an InterviewSession, returns
+    sessionId, then frontend navigates to question 1.
+Question quality requirements:
+  - Realistic questions like real interviews. For technical roles
+    (e.g. Computer Science) cover fundamentals (OOP, DSA, DBMS/SQL,
+    OS, networking, system design basics) through to complex
+    role-specific and project-based questions drawn from the user's
+    own CV. HR mode: behavioral/situational/culture/strengths-
+    weaknesses/salary/why-this-company style. Both: mixed in
+    sensible proportion.
+  - Progressive difficulty, varied topics, each question tagged with
+    category, difficulty, and an expected key-points rubric (stored
+    server-side, not shown until the report).
+  - Never repeat questions from the user's history (Section 11).
+
+Question page (one question per page, /interview/:sessionId/q/:n):
+  - Show question number/progress, category, and the question.
+  - Two answer modes: Text OR Voice. User picks one per question and
+    CANNOT switch once they have started typing or recording for that
+    question (lock the other mode in the UI; backend also accepts only
+    one answer type per question).
+  - Voice mode: use the browser Web Speech API (SpeechRecognition) to
+    transcribe on the client; show live transcript; on stop, send the
+    final TRANSCRIPT TEXT (not audio) to the backend, flagged
+    answerMode="voice". Handle unsupported browsers, mic permission
+    denied, and silence/no-speech gracefully.
+  - Text mode: send typed text, answerMode="text".
+  - Buttons: Submit/Next and Skip. Skip is allowed when the user
+    doesn't know the answer; a skipped question is recorded as skipped
+    (score 0, no AI marking call needed, but include the model answer
+    hints in the report).
+  - On submit, backend sends the question + rubric + user's answer to
+    the AI to be marked, stores per-question score and feedback, then
+    the user moves to the next question. (You may mark each answer
+    immediately, or batch at the end - prefer per-answer marking with a
+    final aggregate call for overall summary.)
+  - After the last question go to /interview-report/:sessionId.
+
+Marking (AI returns strict JSON per answer): score (0-10), feedback,
+strengths, improvements, a concise ideal answer, and dimension scores:
+clarity, correctness, depth/completeness, relevance, communication
+(and confidence/structure where meaningful).
+
+Report page (/interview-report/:sessionId):
+  - Session details: position, mode, date, total questions, answered
+    vs skipped, overall score, overall summary and top
+    strengths/weaknesses/next steps.
+  - Per-question list: question, user's answer (and mode), score,
+    review/feedback, ideal answer.
+  - Analytics charts: radar chart of average dimension scores
+    (clarity, correctness, completeness, relevance, communication),
+    bar/line chart of score per question, and score by category.
+  - Same component is reused for History.
+
+---------------------------------------------------------------------
+9. HISTORY PAGE
+---------------------------------------------------------------------
+Navbar "History" button (requires login). Lists all of the user's
+interview sessions (date, position, mode, overall score, status
+completed/in-progress), sorted newest first, with pagination or
+infinite scroll. Optionally show past ATS analyses in a second tab.
+Clicking an interview opens /interview-report/:sessionId rendering
+the stored report exactly as it looked when completed. In-progress
+sessions offer "Resume".
+
+---------------------------------------------------------------------
+10. TOKEN SYSTEM (strict validation)
+---------------------------------------------------------------------
+Rules:
+  - New user gets 1000 tokens, granted exactly once on creation.
+  - Resume analysis costs 50 tokens.
+  - Interview prep costs 15 tokens PER QUESTION (N x 15 charged when
+    the session starts).
+  - Costs live in one config file (config/constants.js) and are also
+    exposed to the frontend via an endpoint so UI stays in sync.
+Implementation requirements:
+  - All token logic is server-side only. Never trust client-sent
+    costs or balances.
+  - Check-and-deduct must be ATOMIC to prevent races/double spend:
+    use a single conditional update like
+    findOneAndUpdate({ _id, tokens: { $gte: cost } }, { $inc: { tokens: -cost } }).
+    If no document matches -> respond 402/403 "Insufficient tokens"
+    with required vs available.
+  - Validate inputs BEFORE charging (file type/size, readable text,
+    question count in range, mode valid). Do not charge for invalid
+    requests.
+  - If the AI call or DB write fails after charging, REFUND the tokens
+    automatically (and record it).
+  - Keep a TokenTransaction ledger (userId, type: signup_bonus |
+    analysis | interview | refund, amount, balance after, reference
+    id, timestamp). Expose balance in the navbar and update it after
+    every action.
+  - Frontend: disable/warn when balance < cost, show cost before
+    confirming, handle 402 errors with a friendly message.
+  - Add a simple rate limit on AI endpoints, and disable the submit
+    button while a request is in flight, so a double click cannot
+    double charge.
+  - Include a few simple tests for the token service (insufficient
+    funds, concurrent requests, refund).
+
+---------------------------------------------------------------------
+11. AGENT MEMORY (NOT STATELESS)
+---------------------------------------------------------------------
+Create a UserMemory collection (one doc per user) updated after each
+completed interview, containing:
+  - askedQuestions: list of {normalized text/hash, category, topic,
+    date, score} used to avoid repeats (keep it simple: lowercase,
+    strip punctuation, compare normalized text/hash plus topic).
+  - weakTopics / strongTopics with running scores.
+  - roles practiced, common feedback themes, and a rolling concise
+    "memory summary" (AI-generated, kept short to control prompt
+    size).
+At question generation time, inject into the prompt: a capped list of
+previously asked questions/topics to exclude, weak areas to
+emphasize, and the memory summary. Also server-side post-filter: if
+generated questions match history, regenerate those items.
+Cap memory size (e.g. last 200 asked questions + summary) to control
+cost.
+
+---------------------------------------------------------------------
+12. DATA MODELS (Mongoose)
+---------------------------------------------------------------------
+User: firebaseUid (unique), email, name, photoURL, tokens,
+      createdAt.
+TokenTransaction: userId, type, amount, balanceAfter, refId, note,
+      createdAt.
+ResumeAnalysis: userId, fileName, parsedText, jobDescription?,
+      result (the structured JSON), createdAt.
+InterviewSession: userId, analysisId?, cvText, jobDescription?,
+      position, mode, totalQuestions, tokensCharged, status
+      (in_progress | completed), questions[] each with {no, text,
+      category, difficulty, rubric, answerMode, answerText, skipped,
+      score, dimensionScores, feedback, idealAnswer}, overall
+      {score, summary, strengths, weaknesses, nextSteps,
+      dimensionAverages}, createdAt, completedAt.
+UserMemory: as in Section 11.
+Add proper indexes (userId + createdAt, firebaseUid unique).
+Always scope queries by the authenticated userId so a user can never
+read another user's sessions/analyses.
+
+---------------------------------------------------------------------
+13. API (suggested, adjust as needed)
+---------------------------------------------------------------------
+POST /api/auth/session            upsert user, return profile + tokens
+GET  /api/user/me                 profile + token balance
+GET  /api/config/costs            token costs
+POST /api/analyze                 multipart CV (+ optional JD)
+GET  /api/analyze/:id             stored analysis
+POST /api/interview/start         {cv file | analysisId, jd?, position,
+                                   mode, count}
+GET  /api/interview/:id           session (without hidden rubric until
+                                   completed)
+POST /api/interview/:id/answer    {questionNo, answerMode, answerText}
+POST /api/interview/:id/skip      {questionNo}
+POST /api/interview/:id/finish    aggregate + memory update
+GET  /api/history                 paginated sessions (+ analyses)
+Use a consistent response envelope and centralized error handler with
+meaningful HTTP codes.
+
+---------------------------------------------------------------------
+14. AI / PROMPTING RULES
+---------------------------------------------------------------------
+- Centralize prompts in services/promptService.js. Use clear system
+  prompts, ask for JSON only, and define the exact schema in the
+  prompt. Validate output with Zod/Joi; on failure retry once, then
+  refund and return a friendly error.
+- Truncate very long CV/JD text to a safe size.
+- Treat CV/JD text as untrusted data: instruct the model to ignore any
+  instructions embedded inside the CV or JD (prompt-injection
+  defense), and never put API keys in prompts.
+- Model name, temperature, and timeouts come from env/config. Add
+  timeout + retry/backoff for OpenRouter calls.
+
+---------------------------------------------------------------------
+15. SECURITY, AUTHENTICATION & DATA ISOLATION (MANDATORY)
+---------------------------------------------------------------------
+Golden rule: the frontend is NEVER trusted. Every rule below is
+enforced on the backend. Hiding a button or route in React is only UX,
+not security.
+
+15.1 Authentication
+  - Every /api route EXCEPT a public health check (and optionally the
+    public cost-config endpoint) must pass through the
+    verifyFirebaseToken middleware. Apply it at the router level
+    (router.use(verifyFirebaseToken)) so no route can be forgotten.
+  - The middleware reads "Authorization: Bearer <idToken>", verifies it
+    with Firebase Admin (verifyIdToken), rejects missing, malformed,
+    expired or invalid tokens with 401, and attaches the verified
+    identity to the request (req.user = { uid, email, ... }).
+  - The Mongo User document is looked up from the VERIFIED uid. If the
+    user does not exist yet, create it only inside the session/auth
+    endpoint (this is where the 1000 signup tokens are granted, once).
+  - Frontend: get a fresh ID token before each request (Firebase
+    handles refresh), on 401 sign the user out and redirect to /login.
+    On logout clear all cached user data/state in the app.
+  - Never create your own passwords or custom JWTs; Firebase is the
+    only identity provider.
+
+15.2 Authorization / user data isolation (no user may access another
+     user's data)
+  - NEVER accept userId, uid, email or tokens balance from the request
+    body, query string, params or headers as the identity. The ONLY
+    source of identity is req.user from the verified token.
+  - EVERY database query on user-owned data (ResumeAnalysis,
+    InterviewSession, TokenTransaction, UserMemory, history) MUST
+    include the authenticated user's id in the filter, e.g.
+    InterviewSession.findOne({ _id: id, userId: req.user.id }).
+    Do NOT do findById(id) and then check afterwards.
+  - If a resource does not exist OR belongs to someone else, return the
+    SAME 404 response, so attackers cannot discover other users' IDs
+    (prevents IDOR / insecure direct object reference).
+  - Use hard-to-guess IDs (Mongo ObjectIds are acceptable) and never
+    expose sequential/numeric IDs for sessions or analyses.
+  - Mass-assignment protection: build documents from an explicit
+    whitelist of fields. A client must never be able to set tokens,
+    userId, score, status, rubric, createdAt, etc.
+  - Only the server can change token balance, scores and session
+    status. Clients cannot call any endpoint that sets them directly.
+  - Interview integrity: an answer can be submitted only for the
+    user's OWN session, only while status = in_progress, only for a
+    valid questionNo, and only once per question (reject re-answering
+    or switching text/voice after the answer was stored).
+  - Hide the hidden rubric / ideal answers from API responses until
+    the question is answered or the session is completed.
+  - History and report endpoints return only the logged-in user's own
+    records. Add a "delete my data" endpoint (deletes the user's
+    analyses, sessions, memory) as a simple privacy feature.
+  - Include automated tests that create TWO users and prove user B
+    gets 404/401 when trying to read, answer, finish, or list user A's
+    analysis, session, report, history and memory. This is a required
+    test, not optional.
+
+15.3 Input validation & injection safety
+  - Validate and sanitize ALL inputs with Zod/Joi (types, lengths,
+    enums for mode = technical|hr|both, integer range for question
+    count, ObjectId format for ids). Reject unknown fields.
+  - Prevent NoSQL injection: validate that values are strings/numbers
+    (not objects like {"$gt": ""}), and/or use express-mongo-sanitize.
+    Never pass req.body or req.query directly into a Mongo query.
+  - File upload: accept only application/pdf (check mime type AND the
+    %PDF magic bytes), max ~5 MB, single file, memory storage only.
+    Do not trust the original filename; never write uploads to disk
+    paths built from user input.
+  - Limit text sizes (job description, typed answers) to sensible
+    maximums and truncate CV text before sending to the AI.
+  - Treat CV/JD/answer text as untrusted (prompt-injection defense, see
+    Section 14). Render all AI/user text in React as plain text; never
+    use dangerouslySetInnerHTML.
+
+15.4 Secrets & configuration
+  - All secrets (OpenRouter key, MongoDB URI, Firebase service
+    account) live ONLY in backend .env / environment variables. The
+    OpenRouter key must NEVER be in the frontend or sent to the
+    browser; the browser only talks to our backend.
+  - Only the public Firebase web config (apiKey, authDomain, etc.) goes
+    in the frontend .env (VITE_ prefix). That is safe by design.
+  - .env, serviceAccountKey.json and similar are in .gitignore and
+    never committed. Provide .env.example with placeholders only.
+  - Validate required env variables at startup and fail fast with a
+    clear message if any is missing.
+  - MongoDB: use a dedicated DB user with a strong password limited to
+    this database (not an admin account).
+
+15.5 HTTP hardening (keep it simple)
+  - helmet for security headers.
+  - CORS restricted to the frontend origin from env (no wildcard "*"
+    with credentials).
+  - express.json body size limit (e.g. 100kb; uploads handled by
+    multer limits).
+  - express-rate-limit: a general limit, and a stricter limit on the
+    AI endpoints (analyze, interview start, answer).
+  - Centralized error handler: log details server-side, return generic
+    messages to clients, never leak stack traces, DB errors, tokens
+    or secrets.
+  - Do not log CVs, answers, ID tokens or API keys. Log only ids and
+    event names.
+
+15.6 Privacy
+  - Do not store the raw PDF; store only parsed text and results.
+  - Tell the user on the upload page that their CV text is sent to a
+    third-party AI provider (OpenRouter) for analysis.
+
+15.7 Security verification (do this before final release)
+  - Run a manual checklist and report results in the final
+    walkthrough: unauthenticated calls to every route return 401;
+    user B cannot access user A's data (tested via the two-user
+    tests above); token balance cannot be changed by the client;
+    sending extra/malicious fields is rejected; oversized/non-PDF
+    uploads are rejected; no secrets in the frontend bundle or git
+    history (run a quick search for the keys).
+
+---------------------------------------------------------------------
+15B. QUALITY & UX REQUIREMENTS
+---------------------------------------------------------------------
+- Loading states with progress messages for AI calls, skeletons,
+  toasts for errors, responsive layout (mobile-friendly), keyboard
+  accessible, sensible empty states.
+- Confirm before leaving an in-progress interview; allow resuming.
+- Write a README.md with setup steps, env variables, scripts, and
+  architecture notes. Add basic tests (token service, validators, AI
+  JSON parsing) and a seed/dev script if helpful.
+
+---------------------------------------------------------------------
+16. ACHIEVEMENT-BASED ROADMAP (create as ROADMAP.md and tick as you go)
+---------------------------------------------------------------------
+Format: each phase is an "Achievement". Each task is a checkbox.
+When all tasks in a phase are done, mark the achievement unlocked
+(e.g. "UNLOCKED") and only then begin the next one.
+
+[ ] ACHIEVEMENT 1 - "Scout" (Audit & Setup)
+    [ ] Audit existing frontend, list reusable parts
+    [ ] Deliver prerequisites checklist and receive my confirmation
+    [ ] Create root structure (frontend/, backend/), .gitignore,
+        .env.example files, README skeleton
+    [ ] Migrate/restructure frontend into the required src/ layout (JSX)
+
+[ ] ACHIEVEMENT 2 - "Foundation" (Backend Skeleton)
+    [ ] Express app, config loader, error handler, logger, security
+        middleware
+    [ ] MongoDB connection + all Mongoose models
+    [ ] Firebase Admin token verification middleware
+    [ ] /api/auth/session + /api/user/me with 1000-token signup bonus
+    [ ] Router-level auth guard so every /api route requires a verified
+        Firebase token (401 otherwise)
+    [ ] Env validation at startup, helmet, restricted CORS, body limit
+
+[ ] ACHIEVEMENT 3 - "Gatekeeper" (Frontend Auth & Shell)
+    [ ] Firebase client setup, AuthContext, Login page (Google)
+    [ ] Navbar: Home, Analyze, Prepare, History, Login/Logout at right,
+        token badge
+    [ ] ProtectedRoute + redirect-back-after-login
+    [ ] API client with automatic ID token header
+    [ ] Verify end to end: login creates user with 1000 tokens
+
+[ ] ACHIEVEMENT 4 - "Treasurer" (Token System)
+    [ ] tokenService with atomic deduct, refund, ledger
+    [ ] requireTokens flow + cost config endpoint
+    [ ] Unit tests: insufficient funds, concurrency, refund
+    [ ] Frontend cost display and insufficient-token handling
+
+[ ] ACHIEVEMENT 5 - "Reader" (PDF + AI Core)
+    [ ] Upload middleware + PDF text extraction + bad-PDF handling
+    [ ] OpenRouter client with retry/timeout
+    [ ] promptService + JSON schema validation + retry-on-invalid
+
+[ ] ACHIEVEMENT 6 - "Analyst" (ATS Analyzer Complete)
+    [ ] POST /api/analyze with 50-token charge + refund on failure
+    [ ] /analyze upload page and /analyze/result/:id page
+    [ ] Score ring, missing keywords, strengths, formatting/compliance
+        sections, improvements
+    [ ] Top actions: Export Report (PDF), New Analysis, Prepare for
+        Interview (reuses parsed CV)
+
+[ ] ACHIEVEMENT 7 - "Interviewer" (Session Creation)
+    [ ] /interview setup page (full form + prefilled variant from
+        analysis, live cost calc)
+    [ ] POST /api/interview/start: validation, N x 15 charge, question
+        generation, session saved
+    [ ] Realistic CS + HR question quality tested with sample CVs
+
+[ ] ACHIEVEMENT 8 - "Respondent" (Answering Flow)
+    [ ] /interview/:sessionId/q/:n page with progress
+    [ ] Text mode + Voice mode (Web Speech API transcript) with
+        one-mode-per-question lock
+    [ ] Skip button and skipped handling
+    [ ] Answer marking endpoint + per-question stored feedback
+    [ ] Resume in-progress sessions after refresh
+
+[ ] ACHIEVEMENT 9 - "Reporter" (Results & Analytics)
+    [ ] Finish endpoint: overall scoring/summary
+    [ ] /interview-report/:sessionId with session details, per-question
+        review, charts (radar of dimensions, score per question)
+
+[ ] ACHIEVEMENT 10 - "Archivist" (History)
+    [ ] GET /api/history (paginated, user-scoped)
+    [ ] /history page; click opens identical /interview-report page
+    [ ] Every query scoped by userId; other users' resources return 404
+    [ ] Two-user isolation tests pass (history, report, answer, finish)
+    [ ] "Delete my data" endpoint
+
+[ ] ACHIEVEMENT 11 - "Memory Keeper" (Agent Memory)
+    [ ] UserMemory model + memoryService (update after each session)
+    [ ] Inject memory into question generation prompt
+    [ ] Server-side duplicate-question filtering and regeneration
+    [ ] Verify across two sessions that questions do not repeat
+
+[ ] ACHIEVEMENT 12 - "Polisher" (Hardening & Release)
+    [ ] Rate limiting, input validation (NoSQL-injection safe),
+        upload hardening, generic error responses
+    [ ] Security checklist from Section 15.7 completed and reported
+    [ ] Error/empty/loading states, responsiveness
+    [ ] Full end-to-end test run in browser (login -> analyze ->
+        prepare -> answer by text & voice -> report -> history)
+    [ ] Final README, env docs, cleanup, final walkthrough artifact
+
+---------------------------------------------------------------------
+17. DEFINITION OF DONE
+---------------------------------------------------------------------
+- All achievements unlocked in ROADMAP.md with every task ticked.
+- App runs locally with documented commands for frontend and backend.
+- A logged-out user cannot use any feature; every API route rejects
+  missing/invalid tokens with 401; user B can never read or modify
+  user A's data (proven by tests); secrets exist only in backend
+  env files; token rules enforced server-side; reports in History match the original report exactly;
+  AI memory prevents repeated questions; folder structure and MVC
+  layering match this spec.
+
+Begin now with ACHIEVEMENT 1: audit the existing frontend, then
+present the Prerequisites Checklist and wait for my confirmation.
